@@ -16,6 +16,11 @@ public static class DirectionHelper
 
         return (Direction)opp;
     }
+    
+    //public static GameObject LookForMatchingTileDirectionInsideArray(GameObject[] insideThisArray, Direction directionToMatch)
+    //{
+
+    //}
 
     public static Direction GetTileDirectionBasedOnRoomDirection(Direction tileDefaultDir, Direction currentRoomDir) 
     {

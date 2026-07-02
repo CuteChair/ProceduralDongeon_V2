@@ -41,6 +41,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4352587077652832648}
+  - component: {fileID: 957568783780043286}
   m_Layer: 0
   m_Name: 1x3Hallway
   m_TagString: Untagged
@@ -67,6 +68,23 @@ Transform:
   - {fileID: 6393655843773347126}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &957568783780043286
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8162107333527508017}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90cb4cf71e5ec5345ad7e9c5fa80e36c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoomInstance
+  DefaultDirection: 0
+  CurrentDirection: 0
+  TileConnectorsArray:
+  - {fileID: 2802982640341543243}
+  - {fileID: 7413668467745980058}
 --- !u!1 &9016969832287897525
 GameObject:
   m_ObjectHideFlags: 0
@@ -352,6 +370,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4458209283888381438, guid: 61e6fda2819cc014394bb6de9f91a327, type: 3}
   m_PrefabInstance: {fileID: 3463462850007855894}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7413668467745980058 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6265093317025435020, guid: 61e6fda2819cc014394bb6de9f91a327, type: 3}
+  m_PrefabInstance: {fileID: 3463462850007855894}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6acbcb76f2ed3f4f968dc7b6bf9a1a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DoorTileData
 --- !u!1001 &5525701215071328173
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -537,6 +566,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 61e6fda2819cc014394bb6de9f91a327, type: 3}
+--- !u!114 &2802982640341543243 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6265093317025435020, guid: 61e6fda2819cc014394bb6de9f91a327, type: 3}
+  m_PrefabInstance: {fileID: 8076120652523594951}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6acbcb76f2ed3f4f968dc7b6bf9a1a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DoorTileData
 --- !u!4 &5605461224429885753 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4458209283888381438, guid: 61e6fda2819cc014394bb6de9f91a327, type: 3}

@@ -21,7 +21,7 @@ public class GeneratingProcess : MonoBehaviour
 
     private void Awake()
     {
-        StartCoroutine(GeneratingCoroutine(5f));
+        StartCoroutine(GeneratingCoroutine(2f));
     }
     private void GenerateStartingRoom()
     {
@@ -44,21 +44,15 @@ public class GeneratingProcess : MonoBehaviour
     {
         CurrentGenerationState = GenerationPocessState.FINDING_NEXT_ANCHOR_POINT;
 
-        RoomInstance newRoomInstance = _generatedRoomRefs[(int)RandomnessHelper.GetRandomFromList(0, _generatedRoomRefs.Count)];
+        RoomInstance newRoomInstance = _generatedRoomRefs[RandomnessHelper.GetRandomFromList(0, _generatedRoomRefs.Count)];
 
-        GameObject[] newCandidatesTiles = newRoomInstance.TileConnectorsArray;
+        DoorTileInstance[] newCandidatesTiles = newRoomInstance.TileConnectorsArray;
 
-        GameObject selectedTileObject = newCandidatesTiles[(int)RandomnessHelper.GetRandomFromList(0, newCandidatesTiles.Length)];
+        DoorTileInstance selectedTileRef = newCandidatesTiles[RandomnessHelper.GetRandomFromList(0, newCandidatesTiles.Length)];
 
-        print($"Selected Tile : {selectedTileObject.name}");
+        print($"Selected Tile Script Reference : {selectedTileRef}");
 
-        if (selectedTileObject.TryGetComponent<DoorTileInstance>(out DoorTileInstance tileInstanceRef))
-        {
-
-            _currentAnchorObject = selectedTileObject;
-            _currentAnchorRef = tileInstanceRef;
-
-        }
+        print($"Selected Tile Object Reference : {selectedTileRef.gameObject.name}");
     }
 
     private void FindNextRoomCandidate(GameObject tileObject, DoorTileInstance tileInstanceRef)

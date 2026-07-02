@@ -17,7 +17,7 @@ public class RoomInstance : MonoBehaviour
 
     public Direction CurrentDirection;
 
-    public GameObject[] TileConnectorsArray;
+    public DoorTileInstance[] TileConnectorsArray;
 
     private void Awake()
     {

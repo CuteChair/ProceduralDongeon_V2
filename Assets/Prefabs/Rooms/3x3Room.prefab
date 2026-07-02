@@ -9,8 +9,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 167746564175366632}
-  - component: {fileID: 5202491525119074275}
   - component: {fileID: 3482820470755576352}
+  - component: {fileID: 8384376468286200428}
   m_Layer: 0
   m_Name: 3x3Room
   m_TagString: Untagged
@@ -38,24 +38,6 @@ Transform:
   - {fileID: 203436297500337925}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &5202491525119074275
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 383895740287702958}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90cb4cf71e5ec5345ad7e9c5fa80e36c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RoomData
-  DefaultDirection: 0
-  CurrentDirection: 0
-  TileConnectorsArray:
-  - {fileID: 8606587891430937297}
-  - {fileID: 5274134395051209974}
-  - {fileID: 3440065384553197394}
 --- !u!114 &3482820470755576352
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -83,7 +65,7 @@ MonoBehaviour:
   m_ActionEvents:
   - m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 5202491525119074275}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: RoomData, Assembly-CSharp
         m_MethodName: OnDebugPressed
         m_Mode: 0
@@ -102,6 +84,24 @@ MonoBehaviour:
   m_DefaultActionMap: Debug
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
+--- !u!114 &8384376468286200428
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 383895740287702958}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90cb4cf71e5ec5345ad7e9c5fa80e36c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoomInstance
+  DefaultDirection: 0
+  CurrentDirection: 0
+  TileConnectorsArray:
+  - {fileID: 3545255961131592436}
+  - {fileID: 1113098142087941331}
+  - {fileID: 7637657091105609591}
 --- !u!1 &987714535310260859
 GameObject:
   m_ObjectHideFlags: 0
@@ -559,11 +559,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4458209283888381438, guid: 61e6fda2819cc014394bb6de9f91a327, type: 3}
   m_PrefabInstance: {fileID: 4543144134469114619}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &3440065384553197394 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 1203002853590267305, guid: 61e6fda2819cc014394bb6de9f91a327, type: 3}
+--- !u!114 &7637657091105609591 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6265093317025435020, guid: 61e6fda2819cc014394bb6de9f91a327, type: 3}
   m_PrefabInstance: {fileID: 4543144134469114619}
   m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6acbcb76f2ed3f4f968dc7b6bf9a1a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DoorTileData
 --- !u!1001 &4758286218903068627
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -877,11 +883,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 61e6fda2819cc014394bb6de9f91a327, type: 3}
---- !u!1 &5274134395051209974 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 1203002853590267305, guid: 61e6fda2819cc014394bb6de9f91a327, type: 3}
+--- !u!114 &1113098142087941331 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6265093317025435020, guid: 61e6fda2819cc014394bb6de9f91a327, type: 3}
   m_PrefabInstance: {fileID: 6449315132055290207}
   m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6acbcb76f2ed3f4f968dc7b6bf9a1a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DoorTileData
 --- !u!4 &7232266740665089185 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4458209283888381438, guid: 61e6fda2819cc014394bb6de9f91a327, type: 3}
@@ -1258,14 +1270,20 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 61e6fda2819cc014394bb6de9f91a327, type: 3}
+--- !u!114 &3545255961131592436 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6265093317025435020, guid: 61e6fda2819cc014394bb6de9f91a327, type: 3}
+  m_PrefabInstance: {fileID: 7476347767261767544}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6acbcb76f2ed3f4f968dc7b6bf9a1a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DoorTileData
 --- !u!4 &6494172073117604486 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4458209283888381438, guid: 61e6fda2819cc014394bb6de9f91a327, type: 3}
-  m_PrefabInstance: {fileID: 7476347767261767544}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &8606587891430937297 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 1203002853590267305, guid: 61e6fda2819cc014394bb6de9f91a327, type: 3}
   m_PrefabInstance: {fileID: 7476347767261767544}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &8192507894650527035
