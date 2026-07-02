@@ -24,34 +24,34 @@ public class RoomInstance : MonoBehaviour
         CurrentDirection = DefaultDirection;
     }
 
-    public void OnDebugPressed(InputAction.CallbackContext ctx)
-    {
-        if (ctx.canceled)
-        {
-            Direction tempDir = (Direction)(((int)CurrentDirection + 1) % 4);
-            CurrentDirection = tempDir;
+    //public void OnDebugPressed(InputAction.CallbackContext ctx)
+    //{
+    //    if (ctx.canceled)
+    //    {
+    //        Direction tempDir = (Direction)(((int)CurrentDirection + 1) % 4);
+    //        CurrentDirection = tempDir;
 
-            print("New Room Direction : " + CurrentDirection);
+    //        print("New Room Direction : " + CurrentDirection);
 
-            foreach (GameObject tileConnector in TileConnectorsArray)
-            {
-                if (tileConnector.TryGetComponent<DoorTileInstance>(out DoorTileInstance doorTileData))
-                {
-                    print($"{tileConnector.name}'s direction : {DirectionHelper.GetTileDirectionBasedOnRoomDirection(doorTileData.DefaultDirection, CurrentDirection)}");
-                }
-            }
+    //        foreach (GameObject tileConnector in TileConnectorsArray)
+    //        {
+    //            if (tileConnector.TryGetComponent<DoorTileInstance>(out DoorTileInstance doorTileData))
+    //            {
+    //                print($"{tileConnector.name}'s direction : {DirectionHelper.GetTileDirectionBasedOnRoomDirection(doorTileData.DefaultDirection, CurrentDirection)}");
+    //            }
+    //        }
 
-            float currYRot = transform.localRotation.eulerAngles.y;
+    //        float currYRot = transform.localRotation.eulerAngles.y;
 
-            print("Current y rotation : " + currYRot);
+    //        print("Current y rotation : " + currYRot);
 
-            float rotAmount = (currYRot + 90f) % 360;
+    //        float rotAmount = (currYRot + 90f) % 360;
 
-            print("New rotation value : " + rotAmount);
+    //        print("New rotation value : " + rotAmount);
 
-            transform.rotation = Quaternion.Euler(0, rotAmount, 0); 
+    //        transform.rotation = Quaternion.Euler(0, rotAmount, 0); 
             
-        }
-    }
+    //    }
+    //}
 
 }

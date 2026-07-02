@@ -22,3 +22,4 @@ public class DoorTileInstance : MonoBehaviour
     public Transform ConnectionTileSnapPoint;
 
 }
+

@@ -13,9 +13,6 @@ public class GeneratingProcess : MonoBehaviour
 
     [SerializeField]
     private List<RoomInstance> _generatedRoomRefs = new List<RoomInstance>();
-
-    private float _generatedRoomCounts => _generatedRoomRefs.Count;
-
     public GenerationPocessState CurrentGenerationState { get; private set; }
 
 
@@ -47,11 +44,11 @@ public class GeneratingProcess : MonoBehaviour
     {
         CurrentGenerationState = GenerationPocessState.FINDING_NEXT_ANCHOR_POINT;
 
-        RoomInstance newRoomInstance = _generatedRoomRefs[(int)RandomnessHelper.GetRandomFromList(0f, _generatedRoomCounts)];
+        RoomInstance newRoomInstance = _generatedRoomRefs[(int)RandomnessHelper.GetRandomFromList(0, _generatedRoomRefs.Count)];
 
         GameObject[] newCandidatesTiles = newRoomInstance.TileConnectorsArray;
 
-        GameObject selectedTileObject = newCandidatesTiles[(int)RandomnessHelper.GetRandomFromList(0f, newCandidatesTiles.Length)];
+        GameObject selectedTileObject = newCandidatesTiles[(int)RandomnessHelper.GetRandomFromList(0, newCandidatesTiles.Length)];
 
         print($"Selected Tile : {selectedTileObject.name}");
 
@@ -66,7 +63,11 @@ public class GeneratingProcess : MonoBehaviour
 
     private void FindNextRoomCandidate(GameObject tileObject, DoorTileInstance tileInstanceRef)
     {
-        
+        CurrentGenerationState = GenerationPocessState.SELECTING_NEXT_ROOM_CANDIDATE;
+
+        GameObject newRoom = _availableRooms[RandomnessHelper.GetRandomFromList(0, _availableRooms.Length)];
+
+        print("Next candidate room : " + newRoom.name);
     }
 
     private void GenerateNewRoom()
@@ -107,9 +108,9 @@ public enum GenerationPocessState
 }
 public static class RandomnessHelper
 {
-    public static float GetRandomFromList(float min, float max)
+    public static int GetRandomFromList(int min, int max)
     {
-        float selected = Random.Range(min, max);
+        int selected = Random.Range(min, max);
 
         return selected;
     }
