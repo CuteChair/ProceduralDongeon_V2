@@ -24,6 +24,8 @@ public class GeneratingProcess : MonoBehaviour
     private RoomInstance        _currentCandidateRoomInstance;
     private GameObject          _currentCandidateRoomObject;
 
+    private Vector3             _finalConnectionPoint;
+
     
 
     private void Awake()
@@ -87,7 +89,7 @@ public class GeneratingProcess : MonoBehaviour
 
     }
 
-    private void TryPlacingRoom()
+    private void GenerateTestRoom()
     {
         CurrentGenerationState = GenerationPocessState.TRYING_PLACEMENT;
 
@@ -100,6 +102,47 @@ public class GeneratingProcess : MonoBehaviour
         Direction directionToMatch = DirectionHelper.GetOppositeDirection(DirectionHelper.GetTileDirectionBasedOnRoomDirection(_currentAnchorTile.DefaultDirection, _currentAnchorRoom.CurrentDirection));
 
         print("Direction to match = : " + directionToMatch);
+
+
+        LookForMatchingAnchorTileDirection(directionToMatch);
+    }
+
+    private void LookForMatchingAnchorTileDirection(Direction directionToMatch)
+    {
+        bool found = false;
+
+        DoorTileInstance[] tileInstancesRef = _currentCandidateRoomInstance.TileConnectorsArray;
+
+        DoorTileInstance selectedTileInstance = null;
+
+       for (int i = 0; i < tileInstancesRef.Length; i++)
+        {
+
+            Direction directionToCompare = DirectionHelper.GetTileDirectionBasedOnRoomDirection(
+                tileInstancesRef[i].DefaultDirection, _currentCandidateRoomInstance.CurrentDirection);
+
+            if (directionToCompare == directionToMatch)
+            {
+                found = true;  
+
+                selectedTileInstance = tileInstancesRef[i];
+
+                break;
+            }
+        }
+
+       if (!found)
+        {
+
+            print("No matching direction");
+
+            return;
+        }
+
+
+        print("Found matching tile : " + selectedTileInstance);
+
+
     }
 
     private IEnumerator GeneratingCoroutine(float stepIntervals)
@@ -117,7 +160,7 @@ public class GeneratingProcess : MonoBehaviour
 
         yield return new WaitForSeconds(stepIntervals);
 
-        TryPlacingRoom();
+        GenerateTestRoom();
     }
 }
 public enum GenerationPocessState
