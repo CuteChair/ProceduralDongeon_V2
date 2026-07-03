@@ -1,10 +1,13 @@
-using NUnit.Framework;
+
 using System.Collections;
 using UnityEngine;
 using System.Collections.Generic;
-using Unity.VisualScripting.FullSerializer;
+using System;
 public class GeneratingProcess : MonoBehaviour
 {
+    public static event Action<RoomInstance, float> OnChangedDirection;
+
+
     [SerializeField]
     private GameObject[] _availableStartingRooms;
 
@@ -16,8 +19,12 @@ public class GeneratingProcess : MonoBehaviour
     public GenerationPocessState CurrentGenerationState { get; private set; }
 
 
-    private GameObject _currentAnchorObject;
-    private DoorTileInstance _currentAnchorRef;
+    private RoomInstance        _currentAnchorRoom;
+    private DoorTileInstance    _currentAnchorTile;
+    private RoomInstance        _currentCandidateRoomInstance;
+    private GameObject          _currentCandidateRoomObject;
+
+    
 
     private void Awake()
     {
@@ -33,8 +40,12 @@ public class GeneratingProcess : MonoBehaviour
 
             GameObject newRoom = Instantiate(_availableStartingRooms[0], Vector3.zero, Quaternion.Euler(0f, rotationAmout, 0f));
 
+            
+
             if (newRoom.TryGetComponent<RoomInstance>(out RoomInstance roomInstanceRef))
             {
+                OnChangedDirection?.Invoke(roomInstanceRef, rotationAmout);
+
                 _generatedRoomRefs.Add(roomInstanceRef);     
             }    
         }
@@ -53,20 +64,42 @@ public class GeneratingProcess : MonoBehaviour
         print($"Selected Tile Script Reference : {selectedTileRef}");
 
         print($"Selected Tile Object Reference : {selectedTileRef.gameObject.name}");
+
+        _currentAnchorRoom = newRoomInstance;
+        _currentAnchorTile = selectedTileRef;
+
+        
     }
 
-    private void FindNextRoomCandidate(GameObject tileObject, DoorTileInstance tileInstanceRef)
+    private void FindNextRoomCandidate()
     {
         CurrentGenerationState = GenerationPocessState.SELECTING_NEXT_ROOM_CANDIDATE;
 
         GameObject newRoom = _availableRooms[RandomnessHelper.GetRandomFromList(0, _availableRooms.Length)];
 
-        print("Next candidate room : " + newRoom.name);
+        if (newRoom.TryGetComponent<RoomInstance>(out RoomInstance roomInstanceRef))
+        {
+            _currentCandidateRoomObject = newRoom;
+            _currentCandidateRoomInstance = roomInstanceRef;
+            
+            print("Next candidate room : " + newRoom.name);
+        }
+
     }
 
-    private void GenerateNewRoom()
+    private void TryPlacingRoom()
     {
-        
+        CurrentGenerationState = GenerationPocessState.TRYING_PLACEMENT;
+
+        //1) Create room at anchorPoint
+
+        GameObject newRoom = Instantiate(_currentCandidateRoomObject, _currentAnchorTile.ConnectionTileSnapPoint.position, Quaternion.identity);
+
+        //2) Check if the candidate room has a matching anchor tile
+
+        Direction directionToMatch = DirectionHelper.GetOppositeDirection(DirectionHelper.GetTileDirectionBasedOnRoomDirection(_currentAnchorTile.DefaultDirection, _currentAnchorRoom.CurrentDirection));
+
+        print("Direction to match = : " + directionToMatch);
     }
 
     private IEnumerator GeneratingCoroutine(float stepIntervals)
@@ -80,10 +113,13 @@ public class GeneratingProcess : MonoBehaviour
 
         yield return new WaitForSeconds(stepIntervals);
 
-        FindNextRoomCandidate(_currentAnchorObject, _currentAnchorRef);
+        FindNextRoomCandidate();
+
+        yield return new WaitForSeconds(stepIntervals);
+
+        TryPlacingRoom();
     }
 }
-
 public enum GenerationPocessState
 {
     GENERATING_STARTING_ROOM,               //Happens only once 
@@ -92,7 +128,8 @@ public enum GenerationPocessState
 
     FINDING_NEXT_ANCHOR_POINT,              //Finding next connexion point 
     SELECTING_NEXT_ROOM_CANDIDATE,          //Selecting new room to place at connexion point
-    MAPPING_NEW_ROOM_PLACEMENT,             //Mental map of rooms, verifying if room can theorically be placed there
+    //MAPPING_NEW_ROOM_PLACEMENT,           //Mental map of rooms, verifying if room can theorically be placed there
+    TRYING_PLACEMENT,
     PLACING_ROOM,                           //Physically creating new room
 
     //---------------------------------------------------------
@@ -104,7 +141,7 @@ public static class RandomnessHelper
 {
     public static int GetRandomFromList(int min, int max)
     {
-        int selected = Random.Range(min, max);
+        int selected = UnityEngine.Random.Range(min, max);
 
         return selected;
     }

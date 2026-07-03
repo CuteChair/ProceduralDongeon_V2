@@ -24,6 +24,35 @@ public class RoomInstance : MonoBehaviour
         CurrentDirection = DefaultDirection;
     }
 
+    private void OnEnable()
+    {
+        GeneratingProcess.OnChangedDirection += AdjustRoomPosition;
+    }
+
+    private void OnDisable()
+    {
+        GeneratingProcess.OnChangedDirection -= AdjustRoomPosition;
+    }
+
+    private void AdjustRoomPosition(RoomInstance thisRoom, float rotationToConvert)
+    {
+        if (thisRoom != this)
+        {
+            return;
+        }
+
+        switch (rotationToConvert)
+        {
+            case 0f: CurrentDirection = Direction.NORTH; break; 
+            case 90f: CurrentDirection = Direction.EAST; break; 
+            case 180f: CurrentDirection = Direction.SOUTH; break; 
+            case 270f: CurrentDirection = Direction.WEST; break; 
+        }
+
+        print($"Adjusted {this.gameObject.name} Direction to : {CurrentDirection}");
+
+    }
+
     //public void OnDebugPressed(InputAction.CallbackContext ctx)
     //{
     //    if (ctx.canceled)
@@ -50,8 +79,25 @@ public class RoomInstance : MonoBehaviour
     //        print("New rotation value : " + rotAmount);
 
     //        transform.rotation = Quaternion.Euler(0, rotAmount, 0); 
-            
+
     //    }
     //}
 
+}
+
+public static class RoomInstancePlacementHelper
+{
+
+    public static Vector3 OffSetPosition(Vector3 currentPos, Vector3 diff)
+    {
+        Vector3 offSetPos = currentPos + diff;
+
+        return offSetPos;
+    }
+    public static Vector3 DifferenceBetweenRoomOriginAndAnchorPoint(Vector3 origin, Vector3 anchorPoint)
+    {
+        Vector3 diff = origin - anchorPoint;
+
+        return diff;
+    }
 }

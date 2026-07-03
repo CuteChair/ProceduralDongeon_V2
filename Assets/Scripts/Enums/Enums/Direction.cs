@@ -41,10 +41,21 @@ public static class DirectionHelper
 
         switch (newDirection)
         {
-            case 0: return 0f;
-            case 1: return 90f;
-            case 2: return 180f;
-            case 3: return 270f;
+            case 0:
+                
+                return 0f;
+
+            case 1:
+                
+                return 90f;
+
+            case 2: 
+                
+                return 180f;
+
+            case 3: 
+              
+                return 270f;
         }
 
         return 0f;
