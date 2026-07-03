@@ -19,12 +19,39 @@ public class GeneratingProcess : MonoBehaviour
     public GenerationPocessState CurrentGenerationState { get; private set; }
 
 
-    private RoomInstance        _currentAnchorRoom;
+
+    /// <summary>
+    /// Fields for two rooms (A & B)
+    /// 
+    /// - A -> The room from where the connection is made
+    /// 
+    /// - B -> The room that tries to coonect with A
+    /// </summary>
+            
+
+    //(A) The script reference to the room from where the connexion will be made
+    private RoomInstance        _currentAnchorRoom; 
+
+    //(A) The script reference to the DoorTile from where the connexion will be made
     private DoorTileInstance    _currentAnchorTile;
+
+    //(A) The direction established by the anchorTile
+    private Direction           _currentDirectionToMatch;
+
+    //(B) The object from the array that serves as blueprint for new instances
+    private GameObject          _candidateRoomToInstanciate; 
+
+    //(B) The script reference to the Candidate Room that tries to connect
     private RoomInstance        _currentCandidateRoomInstance;
+
+    //(B) The object of Candidate Room that tries to connect
     private GameObject          _currentCandidateRoomObject;
 
-    private Vector3             _finalConnectionPoint;
+
+    //(B) The script reference to the Candidate Room's selected door tile that tries to connect
+    private DoorTileInstance    _currentCandidateDoorTileInstance;
+
+
 
     
 
@@ -79,13 +106,9 @@ public class GeneratingProcess : MonoBehaviour
 
         GameObject newRoom = _availableRooms[RandomnessHelper.GetRandomFromList(0, _availableRooms.Length)];
 
-        if (newRoom.TryGetComponent<RoomInstance>(out RoomInstance roomInstanceRef))
-        {
-            _currentCandidateRoomObject = newRoom;
-            _currentCandidateRoomInstance = roomInstanceRef;
-            
-            print("Next candidate room : " + newRoom.name);
-        }
+        print("Next candidate room : " + newRoom.name);
+
+        _candidateRoomToInstanciate = newRoom;
 
     }
 
@@ -95,25 +118,29 @@ public class GeneratingProcess : MonoBehaviour
 
         //1) Create room at anchorPoint
 
-        GameObject newRoom = Instantiate(_currentCandidateRoomObject, _currentAnchorTile.ConnectionTileSnapPoint.position, Quaternion.identity);
+        GameObject newRoom = Instantiate(_candidateRoomToInstanciate, _currentAnchorTile.ConnectionTileSnapPoint.position, Quaternion.identity);
+
+        if (newRoom.TryGetComponent<RoomInstance>(out RoomInstance roomInstanceRef))
+        {
+            _currentCandidateRoomObject = newRoom;
+            _currentCandidateRoomInstance = roomInstanceRef;
+        }
 
         //2) Check if the candidate room has a matching anchor tile
 
-        Direction directionToMatch = DirectionHelper.GetOppositeDirection(DirectionHelper.GetTileDirectionBasedOnRoomDirection(_currentAnchorTile.DefaultDirection, _currentAnchorRoom.CurrentDirection));
+        _currentDirectionToMatch = DirectionHelper.GetOppositeDirection(DirectionHelper.GetTileDirectionBasedOnRoomDirection(_currentAnchorTile.DefaultDirection, _currentAnchorRoom.CurrentDirection));
 
-        print("Direction to match = : " + directionToMatch);
+        print("Direction to match = : " + _currentDirectionToMatch);
 
 
-        LookForMatchingAnchorTileDirection(directionToMatch);
+       // LookForMatchingAnchorTileDirection(_currentDirectionToMatch);
     }
 
-    private void LookForMatchingAnchorTileDirection(Direction directionToMatch)
+    private bool LookForMatchingAnchorTileDirection(Direction directionToMatch)
     {
         bool found = false;
 
         DoorTileInstance[] tileInstancesRef = _currentCandidateRoomInstance.TileConnectorsArray;
-
-        DoorTileInstance selectedTileInstance = null;
 
        for (int i = 0; i < tileInstancesRef.Length; i++)
         {
@@ -125,7 +152,7 @@ public class GeneratingProcess : MonoBehaviour
             {
                 found = true;  
 
-                selectedTileInstance = tileInstancesRef[i];
+                _currentCandidateDoorTileInstance = tileInstancesRef[i];
 
                 break;
             }
@@ -136,13 +163,54 @@ public class GeneratingProcess : MonoBehaviour
 
             print("No matching direction");
 
-            return;
+            return false;
         }
 
 
-        print("Found matching tile : " + selectedTileInstance);
+        print("Found matching tile : " + _currentCandidateDoorTileInstance);
+
+        return true;
 
 
+    }
+
+    private void ForceMatchingAnchor()
+    {
+        //1) Select a door to force match
+
+        int selectedIndex = RandomnessHelper.GetRandomFromList(0, _currentCandidateRoomInstance.TileConnectorsArray.Length);
+
+        _currentCandidateDoorTileInstance = _currentCandidateRoomInstance.TileConnectorsArray[selectedIndex];
+
+        print($"Forcing tile : {_currentCandidateDoorTileInstance}");
+
+
+        //2) Solve the amount of rotation needed to match the required direction
+
+        float rotationAmout = DirectionHelper.SolveNeededRotationAmount(_currentDirectionToMatch, _currentCandidateDoorTileInstance.DefaultDirection);
+
+        //3) Apply new Rotation
+
+        _currentCandidateRoomObject.transform.rotation = Quaternion.Euler(0f, rotationAmout, 0f);
+
+        OnChangedDirection?.Invoke(_currentCandidateRoomInstance, rotationAmout);
+    }
+
+    private void TestingNewRoomPlacement()
+    {
+        Vector3 currentRoomPosition = _currentCandidateRoomObject.transform.position;
+
+        print($"Current Candidate Room Position : {currentRoomPosition}");
+
+        Vector3 neededOffset = RoomInstancePlacementHelper.DifferenceBetweenRoomOriginAndAnchorPoint(currentRoomPosition, _currentCandidateDoorTileInstance.ConnectionTileSnapPoint.position);
+
+        print($"Needed offset : {neededOffset}");
+
+        Vector3 newRoomPosition = currentRoomPosition + neededOffset;
+
+        print($"Solved new position : {newRoomPosition}");
+
+        _currentCandidateRoomObject.transform.position = newRoomPosition;
     }
 
     private IEnumerator GeneratingCoroutine(float stepIntervals)
@@ -161,6 +229,34 @@ public class GeneratingProcess : MonoBehaviour
         yield return new WaitForSeconds(stepIntervals);
 
         GenerateTestRoom();
+
+        yield return new WaitForSeconds(stepIntervals);
+
+        if (LookForMatchingAnchorTileDirection(_currentDirectionToMatch))
+        {
+            yield return new WaitForSeconds(stepIntervals);
+
+            print("Trying new room placement");
+
+            TestingNewRoomPlacement();
+        }
+        else
+        {
+            yield return new WaitForSeconds(stepIntervals);
+
+            print("Forcing candidate Anchor");
+
+            ForceMatchingAnchor();
+
+            yield return new WaitForSeconds(stepIntervals);
+
+            LookForMatchingAnchorTileDirection(_currentDirectionToMatch);
+
+            yield return new WaitForSeconds(stepIntervals);
+
+            TestingNewRoomPlacement();
+
+        }
     }
 }
 public enum GenerationPocessState

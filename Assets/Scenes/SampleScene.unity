@@ -428,9 +428,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GeneratingProcess
   _availableStartingRooms:
-  - {fileID: 383895740287702958, guid: 27da9d9302ed6954c9eda951a5524fb8, type: 3}
+  - {fileID: 1296161616679343172, guid: 72dcaadd1b6b22d47937c67e226a9ed1, type: 3}
   _availableRooms:
-  - {fileID: 383895740287702958, guid: 27da9d9302ed6954c9eda951a5524fb8, type: 3}
+  - {fileID: 1296161616679343172, guid: 72dcaadd1b6b22d47937c67e226a9ed1, type: 3}
+  - {fileID: 5903694463856247815, guid: 2b10cd69763952647a5652e788a9138f, type: 3}
   _generatedRoomRefs: []
 --- !u!1 &832575517
 GameObject:

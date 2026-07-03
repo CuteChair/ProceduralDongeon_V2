@@ -17,6 +17,21 @@ public static class DirectionHelper
         return (Direction)opp;
     }
     
+    public static float SolveNeededRotationAmount(Direction directionToMatch, Direction candidateAnchorDFLT)
+    {
+
+        //1) what is the default rotation for the candidate anchor tile
+
+        //2) what is the current direction to match?
+
+        //3) from its default direction what is the difference between the deflt and the direction to match
+        //
+
+        int difference = Mathf.Abs((int)candidateAnchorDFLT - (int)directionToMatch);
+
+        return DirectionIntToFloat(difference);
+    }
+
     //public static GameObject LookForMatchingTileDirectionInsideArray(GameObject[] insideThisArray, Direction directionToMatch)
     //{
 
@@ -39,22 +54,26 @@ public static class DirectionHelper
     {
         int newDirection = Random.Range(0, 4);
 
+        return DirectionIntToFloat(newDirection);
+    }
+    public static float DirectionIntToFloat(int newDirection)
+    {
         switch (newDirection)
         {
             case 0:
-                
+
                 return 0f;
 
             case 1:
-                
+
                 return 90f;
 
-            case 2: 
-                
+            case 2:
+
                 return 180f;
 
-            case 3: 
-              
+            case 3:
+
                 return 270f;
         }
 
