@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections.Generic;
 
 public class RoomInstance : MonoBehaviour
 {
@@ -16,8 +17,8 @@ public class RoomInstance : MonoBehaviour
     public Direction DefaultDirection;
 
     public Direction CurrentDirection;
-
-    public DoorTileInstance[] TileConnectorsArray;
+    
+    public List<DoorTileInstance> AvailableTileConnectorsArray = new List<DoorTileInstance>();
 
     private void Awake()
     {
@@ -52,6 +53,28 @@ public class RoomInstance : MonoBehaviour
         print($"Adjusted {this.gameObject.name} Direction to : {CurrentDirection}");
 
     }
+
+
+    //private void UpdateRoomsAvailableAnchorTiles(RoomInstance thisRoom, DoorTileInstance thisTile)
+    //{
+    //    if (thisRoom != this)
+    //    {
+    //        return ;
+    //    }
+
+    //    AvailableTileConnectorsArray.Remove(thisTile);
+    //}
+
+    public bool IsRoomStillAvailable()
+    {
+        if (AvailableTileConnectorsArray.Count == 0)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
 
     //public void OnDebugPressed(InputAction.CallbackContext ctx)
     //{

@@ -21,5 +21,7 @@ public class DoorTileInstance : MonoBehaviour
 
     public Transform ConnectionTileSnapPoint;
 
+    public bool IsUsed = false;
+
 }
 

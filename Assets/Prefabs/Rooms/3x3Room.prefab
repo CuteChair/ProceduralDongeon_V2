@@ -98,7 +98,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoomInstance
   DefaultDirection: 0
   CurrentDirection: 0
-  TileConnectorsArray:
+  AvailableTileConnectorsArray:
   - {fileID: 3545255961131592436}
   - {fileID: 1113098142087941331}
   - {fileID: 7637657091105609591}
