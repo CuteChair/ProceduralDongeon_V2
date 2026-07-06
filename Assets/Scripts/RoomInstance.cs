@@ -20,6 +20,8 @@ public class RoomInstance : MonoBehaviour
     
     public List<DoorTileInstance> AvailableTileConnectorsArray = new List<DoorTileInstance>();
 
+    public bool IsRoomOverlaping = false;
+
     private void Awake()
     {
         CurrentDirection = DefaultDirection;
@@ -75,6 +77,15 @@ public class RoomInstance : MonoBehaviour
         return true;
     }
 
+    private void OnTriggerStay(Collider other)
+    {
+        IsRoomOverlaping = true;
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        IsRoomOverlaping = false;
+    }
 
     //public void OnDebugPressed(InputAction.CallbackContext ctx)
     //{

@@ -205,8 +205,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.2821127, y: 0.6458212, z: -0.2794066, w: 0.65211916}
-  m_LocalPosition: {x: -36.617725, y: 37.186848, z: -1.154499}
+  m_LocalRotation: {x: 0.45975655, y: 0.53735507, z: -0.46026132, w: 0.53668714}
+  m_LocalPosition: {x: -43.79137, y: 176.47594, z: -6.986005}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -433,7 +433,7 @@ MonoBehaviour:
   - {fileID: 383895740287702958, guid: 27da9d9302ed6954c9eda951a5524fb8, type: 3}
   - {fileID: 8162107333527508017, guid: 8fae52d6600e37e4785ed5956e98cd78, type: 3}
   GeneratedRoomRefs: []
-  AmountOfRoomsToCreate: 10
+  AmountOfRoomsToCreate: 50
   RoomCounter: 0
 --- !u!1 &832575517
 GameObject:

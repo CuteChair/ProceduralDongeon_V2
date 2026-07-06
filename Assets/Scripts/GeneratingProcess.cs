@@ -18,8 +18,10 @@ public class GeneratingProcess : MonoBehaviour
     public GenerationPocessState CurrentGenerationState { get; private set; }
 
     public int AmountOfRoomsToCreate; 
-    public int RoomCounter; 
+    public int RoomCounter;
 
+    private int _successGenerations = 0;
+    private int _failGenerations = 0;
 
 
     /// <summary>
@@ -59,7 +61,7 @@ public class GeneratingProcess : MonoBehaviour
 
     private void Awake()
     {
-        StartCoroutine(GeneratingCoroutine(1f));
+        StartCoroutine(GeneratingCoroutine(0.2f));
     }
     private void GenerateStartingRoom()
     {
@@ -218,9 +220,30 @@ public class GeneratingProcess : MonoBehaviour
 
         _currentCandidateRoomObject.transform.position = newRoomPosition;
 
-        GeneratedRoomRefs.Add(_currentCandidateRoomInstance);
+        //if (_currentCandidateRoomInstance.IsRoomOverlaping)
+        //{
+        //    CurrentGenerationState = GenerationPocessState.GENERATION_FAILED;
+        //    print("GenerationFailed");
+        //    GeneratedRoomRefs.Add(_currentCandidateRoomInstance);
+        //}
+        //else
+        //{
+        //    CurrentGenerationState = GenerationPocessState.GENERATION_COMPLETE;
+        //    print("Generation succeded");
+        //    GeneratedRoomRefs.Add(_currentCandidateRoomInstance);
+        //}
+               
     }
 
+    private GenerationPocessState CheckIfValidPlacement()
+    {
+        if (_currentCandidateRoomInstance.IsRoomOverlaping)
+        {
+            return GenerationPocessState.GENERATION_FAILED;
+        }
+
+        return GenerationPocessState.GENERATION_COMPLETE;
+    }
     private void UpdateRoomsAvailableTiles()
     {
         _currentAnchorRoom.AvailableTileConnectorsArray.Remove(_currentAnchorTile);
@@ -270,52 +293,99 @@ public class GeneratingProcess : MonoBehaviour
 
             if (RoomCounter >= AmountOfRoomsToCreate)
             {
+                print("Generations that have succeded : " + _successGenerations);
+                print("Generations that have failed : " + _failGenerations);
+
                 yield break;
             }
 
-            print("Starting generation : " + RoomCounter);
-
-            yield return new WaitForSeconds(stepIntervals);
-
-            FindNewAnchorPoint();
-
-            yield return new WaitForSeconds(stepIntervals);
-
-            FindNextRoomCandidate();
-
-            yield return new WaitForSeconds(stepIntervals);
-
-            GenerateTestRoom();
-
-            yield return new WaitForSeconds(stepIntervals);
-
-            if (LookForMatchingAnchorTileDirection(_currentDirectionToMatch))
+            do
             {
-                yield return new WaitForSeconds(stepIntervals);
 
-                print("Trying new room placement");
-
-                TestingNewRoomPlacement();
-            }
-            else
-            {
-                yield return new WaitForSeconds(stepIntervals);
-
-                print("Forcing candidate Anchor");
-
-                ForceMatchingAnchor();
+                print("Starting generation : " + RoomCounter);
 
                 yield return new WaitForSeconds(stepIntervals);
 
-                LookForMatchingAnchorTileDirection(_currentDirectionToMatch);
+                FindNewAnchorPoint();
 
                 yield return new WaitForSeconds(stepIntervals);
+
+                FindNextRoomCandidate();
+
+                yield return new WaitForSeconds(stepIntervals);
+
+                GenerateTestRoom();
+
+                yield return new WaitForSeconds(stepIntervals);
+
+                if (!LookForMatchingAnchorTileDirection(_currentDirectionToMatch))
+                {
+                    yield return new WaitForSeconds(stepIntervals);
+
+                    print("Forcing candidate Anchor");
+
+                    ForceMatchingAnchor();
+
+                    yield return new WaitForSeconds(stepIntervals);
+
+                    LookForMatchingAnchorTileDirection(_currentDirectionToMatch);
+                }
 
                 TestingNewRoomPlacement();
 
-            }
+                yield return new WaitForSeconds(stepIntervals);
 
-            UpdateRoomsAvailableTiles();
+                CurrentGenerationState = CheckIfValidPlacement();
+
+                if (CurrentGenerationState == GenerationPocessState.GENERATION_FAILED)
+                {
+                    print("Generation failed");
+
+                    Destroy(_currentCandidateRoomObject);
+
+                    ResetValues();
+
+                    _failGenerations++;
+                }
+                else
+                {
+                    print("Generation Succeded");
+                    _successGenerations++;
+                }
+
+            } while (CurrentGenerationState == GenerationPocessState.GENERATION_FAILED);
+
+                GeneratedRoomRefs.Add(_currentCandidateRoomInstance);
+
+                //if (LookForMatchingAnchorTileDirection(_currentDirectionToMatch))
+                //{
+                //    yield return new WaitForSeconds(stepIntervals);
+
+                //    print("Trying new room placement");
+
+                //    TestingNewRoomPlacement();
+                //}
+                //else
+                //{
+                //    yield return new WaitForSeconds(stepIntervals);
+
+                //    print("Forcing candidate Anchor");
+
+                //    ForceMatchingAnchor();
+
+                //    yield return new WaitForSeconds(stepIntervals);
+
+                //    LookForMatchingAnchorTileDirection(_currentDirectionToMatch);
+
+                //    yield return new WaitForSeconds(stepIntervals);
+
+                //    TestingNewRoomPlacement();
+
+                //}
+
+
+
+                UpdateRoomsAvailableTiles();
 
             RoomCounter++;
         }
