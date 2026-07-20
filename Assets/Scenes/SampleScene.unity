@@ -438,8 +438,15 @@ MonoBehaviour:
   - {fileID: 686536359140184238, guid: b58c714752a70914fb9f372078f15ecb, type: 3}
   GeneratedRoomRefs: []
   CurrentGenerationState: 0
-  AmountOfRoomsToCreate: 15
+  AmountOfRoomsToCreate: 50
   RoomCounter: 0
+  _currentAnchorRoom: {fileID: 0}
+  _currentAnchorTile: {fileID: 0}
+  _currentDirectionToMatch: 0
+  _candidateRoomToInstanciate: {fileID: 0}
+  _currentCandidateRoomInstance: {fileID: 0}
+  _currentCandidateRoomObject: {fileID: 0}
+  _currentCandidateDoorTileInstance: {fileID: 0}
 --- !u!114 &815556651
 MonoBehaviour:
   m_ObjectHideFlags: 0
