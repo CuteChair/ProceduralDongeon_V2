@@ -4,6 +4,9 @@ using UnityEngine;
 using System.Collections.Generic;
 using System;
 using JetBrains.Annotations;
+using Unity.VisualScripting;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 public class GeneratingProcess : MonoBehaviour
 {
     public static event Action<RoomInstance, float> OnChangedDirection;
@@ -15,13 +18,17 @@ public class GeneratingProcess : MonoBehaviour
     private GameObject[] _availableRooms;
 
     public List<RoomInstance> GeneratedRoomRefs = new List<RoomInstance>();
-    public GenerationPocessState CurrentGenerationState { get; private set; }
 
-    public int AmountOfRoomsToCreate; 
+    public GenerationProcessState CurrentGenerationState; //{ get; private set; }
+    public GenerationProcessStatus CurrentGenerationStatus { get; private set; }
+
+    public int AmountOfRoomsToCreate;
     public int RoomCounter;
 
     private int _successGenerations = 0;
     private int _failGenerations = 0;
+
+    //private bool _didGenerationFailed = false;
 
 
     /// <summary>
@@ -31,62 +38,179 @@ public class GeneratingProcess : MonoBehaviour
     /// 
     /// - B -> The room that tries to coonect with A
     /// </summary>
-            
+
 
     //(A) The script reference to the room from where the connexion will be made
-    private RoomInstance        _currentAnchorRoom; 
+    [SerializeField]
+    private RoomInstance _currentAnchorRoom;
 
     //(A) The script reference to the DoorTile from where the connexion will be made
-    private DoorTileInstance    _currentAnchorTile;
+    [SerializeField]
+    private DoorTileInstance _currentAnchorTile;
 
     //(A) The direction established by the anchorTile
-    private Direction           _currentDirectionToMatch;
+    [SerializeField]
+    private Direction _currentDirectionToMatch;
 
     //(B) The object from the array that serves as blueprint for new instances
-    private GameObject          _candidateRoomToInstanciate; 
+    [SerializeField]
+    private GameObject _candidateRoomToInstanciate;
 
     //(B) The script reference to the Candidate Room that tries to connect
-    private RoomInstance        _currentCandidateRoomInstance;
+    [SerializeField]
+    private RoomInstance _currentCandidateRoomInstance;
 
     //(B) The object of Candidate Room that tries to connect
-    private GameObject          _currentCandidateRoomObject;
+    [SerializeField]
+    private GameObject _currentCandidateRoomObject;
 
 
     //(B) The script reference to the Candidate Room's selected door tile that tries to connect
-    private DoorTileInstance    _currentCandidateDoorTileInstance;
+    [SerializeField]
+    private DoorTileInstance _currentCandidateDoorTileInstance;
 
 
 
-    
+
 
     private void Awake()
     {
-        StartCoroutine(GeneratingCoroutine(0.2f));
+        //StartCoroutine(GeneratingCoroutine(0.1f));
+        GenerateStartingRoom();
+        CurrentGenerationStatus = GenerationProcessStatus.STATUS_GENERATING;
+    }
+
+    public void NextGenerationStep(InputAction.CallbackContext ctx)
+    {
+        if (ctx.canceled)
+        {
+            GenerationProcessState newState = (GenerationProcessState)(((int)CurrentGenerationState + 1)%6);
+
+            CurrentGenerationState = newState;
+
+            print("Switch to : " + CurrentGenerationState);
+        }
+    }
+
+    //public void PreviousGenerationStep(InputAction.CallbackContext ctx)
+    //{
+    //    if (ctx.canceled)
+    //    {
+    //        GenerationPocessState newState = (GenerationPocessState)(((int)CurrentGenerationState - 1);
+
+    //        CurrentGenerationState = newState;
+
+    //        print("Switch to : " + CurrentGenerationState);
+    //    }
+    //}
+    public void OnExecuteCurrentGenerationStep(InputAction.CallbackContext ctx)
+    {
+        if (ctx.canceled)
+        {
+
+            switch (CurrentGenerationState)
+            {
+
+                case GenerationProcessState.FINDING_NEXT_ANCHOR_POINT:
+
+                    print("FINDING_NEXT_ANCHOR_POINT");
+
+                    FindNewAnchorPoint();
+
+                    break;
+
+                case GenerationProcessState.SELECTING_NEXT_ROOM_CANDIDATE:
+
+                    print("SELECTING_NEXT_ROOM_CANDIDATE");
+
+                    FindNextRoomCandidate();
+
+                    break;
+
+                case GenerationProcessState.GENERATING_TEST_ROOM:
+
+                    print("GENERATING_TEST_ROOM");
+
+                    GenerateTestRoom();
+
+                    break;
+
+                case GenerationProcessState.VERIFY_ROOM_ORIENTATION:
+
+                    print("VERIFY_ROOM_ORIENTATION");
+
+                    if (!LookForMatchingAnchorTileDirection(_currentDirectionToMatch))
+                    {
+                        ForceMatchingAnchor();
+                    }
+
+                    LookForMatchingAnchorTileDirection(_currentDirectionToMatch);
+
+                    break;
+
+                case GenerationProcessState.CORRECT_ROOM_PLACEMENT:
+
+                    TestingNewRoomPlacement();
+
+                    break;
+
+                case GenerationProcessState.VERIFY_ROOM_PLACEMENT:
+
+                    print("VERIFY_ROOM_PLACEMENT");
+
+                    CheckIfValidPlacement();
+
+                    if (CurrentGenerationStatus == GenerationProcessStatus.STATUS_FAILED)
+                    {
+                        print("ROOM PLACEMENT STATUS : FAILED");
+
+                        Destroy(_currentCandidateRoomObject);
+                    }
+                    if (CurrentGenerationStatus == GenerationProcessStatus.STATUS_COMPLETE)
+                    {
+                        print("ROOM PLACEMENT STATUS : COMPLETE");
+                        GeneratedRoomRefs.Add(_currentCandidateRoomInstance);
+
+                        print("UPDATING ROOM AVAILABILITIES");
+
+                        UpdateRoomsAvailableTiles();
+
+                        RoomCounter++;
+                    }
+
+                    ResetValues();
+
+                    break;
+            }
+
+            
+
+        }
     }
     private void GenerateStartingRoom()
     {
-        CurrentGenerationState = GenerationPocessState.GENERATING_STARTING_ROOM;
-       
+        //CurrentGenerationState = GenerationPocessState.GENERATING_STARTING_ROOM;
+
         if (GeneratedRoomRefs.Count == 0)
         {
             float rotationAmout = DirectionHelper.GetRandomQuaternionEuler();
 
             GameObject newRoom = Instantiate(_availableStartingRooms[0], Vector3.zero, Quaternion.Euler(0f, rotationAmout, 0f));
 
-            
+
 
             if (newRoom.TryGetComponent<RoomInstance>(out RoomInstance roomInstanceRef))
             {
                 OnChangedDirection?.Invoke(roomInstanceRef, rotationAmout);
 
-                GeneratedRoomRefs.Add(roomInstanceRef);     
-            }    
+                GeneratedRoomRefs.Add(roomInstanceRef);
+            }
         }
     }
 
     private void FindNewAnchorPoint()
     {
-        CurrentGenerationState = GenerationPocessState.FINDING_NEXT_ANCHOR_POINT;
+        //CurrentGenerationState = GenerationPocessState.FINDING_NEXT_ANCHOR_POINT;
 
         RoomInstance newRoomInstance = GeneratedRoomRefs[RandomnessHelper.GetRandomFromList(0, GeneratedRoomRefs.Count)];
 
@@ -101,12 +225,12 @@ public class GeneratingProcess : MonoBehaviour
         _currentAnchorRoom = newRoomInstance;
         _currentAnchorTile = selectedTileRef;
 
-        
+
     }
 
     private void FindNextRoomCandidate()
     {
-        CurrentGenerationState = GenerationPocessState.SELECTING_NEXT_ROOM_CANDIDATE;
+        CurrentGenerationState = GenerationProcessState.SELECTING_NEXT_ROOM_CANDIDATE;
 
         GameObject newRoom = _availableRooms[RandomnessHelper.GetRandomFromList(0, _availableRooms.Length)];
 
@@ -118,7 +242,7 @@ public class GeneratingProcess : MonoBehaviour
 
     private void GenerateTestRoom()
     {
-        CurrentGenerationState = GenerationPocessState.TRYING_PLACEMENT;
+        CurrentGenerationState = GenerationProcessState.GENERATING_TEST_ROOM;
 
         //1) Create room at anchorPoint
 
@@ -137,16 +261,23 @@ public class GeneratingProcess : MonoBehaviour
         print("Direction to match = : " + _currentDirectionToMatch);
 
 
-       // LookForMatchingAnchorTileDirection(_currentDirectionToMatch);
+        //if (!LookForMatchingAnchorTileDirection(_currentDirectionToMatch))
+        //{
+        //    ForceMatchingAnchor();
+        //}
+
+        //LookForMatchingAnchorTileDirection(_currentDirectionToMatch);
     }
 
+
+    //This method will need refactoring
     private bool LookForMatchingAnchorTileDirection(Direction directionToMatch)
     {
         bool found = false;
 
         List<DoorTileInstance> tileInstancesRef = _currentCandidateRoomInstance.AvailableTileConnectorsArray;
 
-       for (int i = 0; i < tileInstancesRef.Count; i++)
+        for (int i = 0; i < tileInstancesRef.Count; i++)
         {
 
             Direction directionToCompare = DirectionHelper.GetTileDirectionBasedOnRoomDirection(
@@ -154,7 +285,7 @@ public class GeneratingProcess : MonoBehaviour
 
             if (directionToCompare == directionToMatch)
             {
-                found = true;  
+                found = true;
 
                 _currentCandidateDoorTileInstance = tileInstancesRef[i];
 
@@ -162,7 +293,7 @@ public class GeneratingProcess : MonoBehaviour
             }
         }
 
-       if (!found)
+        if (!found)
         {
 
             print("No matching direction");
@@ -232,20 +363,61 @@ public class GeneratingProcess : MonoBehaviour
         //    print("Generation succeded");
         //    GeneratedRoomRefs.Add(_currentCandidateRoomInstance);
         //}
-               
+
     }
 
-    private GenerationPocessState CheckIfValidPlacement()
+    //private GenerationPocessState CheckIfValidPlacement()
+    //{
+    //    if (_currentCandidateRoomInstance.IsRoomOverlaping)
+    //    {
+    //        return GenerationPocessState.GENERATION_FAILED;
+    //    }
+
+    //    return GenerationPocessState.GENERATION_COMPLETE;
+    //}
+
+    private void CheckIfValidPlacement()
     {
         if (_currentCandidateRoomInstance.IsRoomOverlaping)
         {
-            return GenerationPocessState.GENERATION_FAILED;
+            CurrentGenerationStatus = GenerationProcessStatus.STATUS_FAILED;
         }
 
-        return GenerationPocessState.GENERATION_COMPLETE;
+        else
+
+        {
+            CurrentGenerationStatus = GenerationProcessStatus.STATUS_COMPLETE;
+        }
     }
     private void UpdateRoomsAvailableTiles()
     {
+        if (_currentAnchorRoom == null)
+        {
+            print("_currentAnchorRoom is null");
+
+            return;
+        }
+
+        if (_currentAnchorRoom.AvailableTileConnectorsArray == null)
+        {
+            print("_currentAnchorRoom.AvailableTileConnectorsArray is null");
+            return;
+        }
+
+        if (_currentCandidateRoomInstance == null)
+        {
+            print("_currentCandidateRoomInstance is null");
+
+            return;
+        }
+
+        if (_currentCandidateRoomInstance.AvailableTileConnectorsArray == null)
+        {
+            print("_currentCandidateRoomInstance.AvailableTileConnectorsArray is null");
+            return;
+        }
+
+
         _currentAnchorRoom.AvailableTileConnectorsArray.Remove(_currentAnchorTile);
         _currentCandidateRoomInstance.AvailableTileConnectorsArray.Remove(_currentCandidateDoorTileInstance);
 
@@ -280,140 +452,155 @@ public class GeneratingProcess : MonoBehaviour
         _currentCandidateRoomInstance = null;
         _currentCandidateRoomObject = null;
         _currentCandidateDoorTileInstance = null;
-              
+
     }
 
-    private IEnumerator GeneratingCoroutine(float stepIntervals)
+    //private IEnumerator GeneratingCoroutine(float stepIntervals)
+    //{
+
+    //    //Generating Starting Room : 
+    //    GenerateStartingRoom();
+
+    //    CurrentGenerationState = GenerationPocessState.FINDING_NEXT_ANCHOR_POINT;
+
+    //    while (true)
+    //    {
+    //        if (RoomCounter >= AmountOfRoomsToCreate) //Check when reach amount of rooms to create
+    //        {
+    //            yield break;
+    //        }
+
+    //        do
+    //        {
+
+    //            switch (CurrentGenerationState)
+    //            {
+    //                case GenerationPocessState.FINDING_NEXT_ANCHOR_POINT:
+
+    //                    print("Finding new Anchor Point");
+
+    //                        FindNewAnchorPoint();
+
+    //                    break;
+
+    //                case GenerationPocessState.SELECTING_NEXT_ROOM_CANDIDATE:
+
+    //                    print("Selecting Next Room Candidate");
+
+    //                    FindNextRoomCandidate();
+                        
+    //                    break;
+
+    //                case GenerationPocessState.GENERATING_TEST_ROOM:
+
+    //                    print("Generating Test Room");
+
+    //                    GenerateTestRoom();
+                        
+    //                    break;
+
+    //                case GenerationPocessState.VERIFY_ROOM_PLACEMENT:
+
+    //                    print("Verifying Room Placement");
+
+    //                        TestingNewRoomPlacement();
+                            
+    //                        CheckIfValidPlacement();
+
+    //                    break;
+    //            }
+
+
+    //            if (CurrentGenerationState == GenerationPocessState.GENERATION_COMPLETE)
+    //            {
+    //                if (_didGenerationFailed)
+    //                {
+    //                    print("Generation Failed");
+
+    //                    //GenerationProcessHelper.GenerationFailedSetNewGenerationState(CurrentGenerationState);
+
+    //                    Destroy(_currentCandidateRoomObject);
+    //                }
+    //                else
+    //                {
+    //                    print("Generation Succeeded");
+
+                        
+
+    //                    GeneratedRoomRefs.Add(_currentCandidateRoomInstance);
+
+    //                    UpdateRoomsAvailableTiles();
+
+    //                    RoomCounter++;
+    //                }
+
+    //                ResetValues();
+    //            }
+
+    //            GenerationProcessHelper.GenerationSucceedSetNewGenerationState(CurrentGenerationState);
+
+    //        } while (_didGenerationFailed);
+
+    //    }
+
+    //}
+    public enum GenerationProcessState
     {
+        //GENERATING_STARTING_ROOM,               //Happens only once 
 
-        GenerateStartingRoom();
+        //--------------------------------------------------------
 
-        while (true)
+        FINDING_NEXT_ANCHOR_POINT,              //Finding next connexion point 
+        SELECTING_NEXT_ROOM_CANDIDATE,          //Selecting new room to place at connexion point
+                                                        
+        GENERATING_TEST_ROOM,
+        VERIFY_ROOM_ORIENTATION,
+        CORRECT_ROOM_PLACEMENT,
+        VERIFY_ROOM_PLACEMENT,
+        //PLACING_ROOM,                           //Physically creating new room
+
+        //---------------------------------------------------------
+
+        //GENERATION_COMPLETE,
+        //GENERATION_FAILED
+    }
+
+    public enum GenerationProcessStatus
+    {
+        STATUS_GENERATING,
+        STATUS_COMPLETE,
+        STATUS_FAILED,
+    }
+
+    public static class GenerationProcessHelper
+    {
+        public static void GenerationSucceedSetNewGenerationState(GenerationProcessState currentState)
         {
+            print("Finished State : " + currentState);
 
-            if (RoomCounter >= AmountOfRoomsToCreate)
+            currentState = (GenerationProcessState)(((int)currentState++)%5);
+
+            print("New State : " + currentState);
+        }
+        public static void GenerationFailedSetNewGenerationState(GenerationProcessState currentState)
+        {
+            switch (currentState)
             {
-                print("Generations that have succeded : " + _successGenerations);
-                print("Generations that have failed : " + _failGenerations);
+                case GenerationProcessState.VERIFY_ROOM_PLACEMENT:
 
-                yield break;
+                    currentState = GenerationProcessState.FINDING_NEXT_ANCHOR_POINT;
+
+                    break;
             }
-
-            do
-            {
-
-                print("Starting generation : " + RoomCounter);
-
-                yield return new WaitForSeconds(stepIntervals);
-
-                FindNewAnchorPoint();
-
-                yield return new WaitForSeconds(stepIntervals);
-
-                FindNextRoomCandidate();
-
-                yield return new WaitForSeconds(stepIntervals);
-
-                GenerateTestRoom();
-
-                yield return new WaitForSeconds(stepIntervals);
-
-                if (!LookForMatchingAnchorTileDirection(_currentDirectionToMatch))
-                {
-                    yield return new WaitForSeconds(stepIntervals);
-
-                    print("Forcing candidate Anchor");
-
-                    ForceMatchingAnchor();
-
-                    yield return new WaitForSeconds(stepIntervals);
-
-                    LookForMatchingAnchorTileDirection(_currentDirectionToMatch);
-                }
-
-                TestingNewRoomPlacement();
-
-                yield return new WaitForSeconds(stepIntervals);
-
-                CurrentGenerationState = CheckIfValidPlacement();
-
-                if (CurrentGenerationState == GenerationPocessState.GENERATION_FAILED)
-                {
-                    print("Generation failed");
-
-                    Destroy(_currentCandidateRoomObject);
-
-                    ResetValues();
-
-                    _failGenerations++;
-                }
-                else
-                {
-                    print("Generation Succeded");
-                    _successGenerations++;
-                }
-
-            } while (CurrentGenerationState == GenerationPocessState.GENERATION_FAILED);
-
-                GeneratedRoomRefs.Add(_currentCandidateRoomInstance);
-
-                //if (LookForMatchingAnchorTileDirection(_currentDirectionToMatch))
-                //{
-                //    yield return new WaitForSeconds(stepIntervals);
-
-                //    print("Trying new room placement");
-
-                //    TestingNewRoomPlacement();
-                //}
-                //else
-                //{
-                //    yield return new WaitForSeconds(stepIntervals);
-
-                //    print("Forcing candidate Anchor");
-
-                //    ForceMatchingAnchor();
-
-                //    yield return new WaitForSeconds(stepIntervals);
-
-                //    LookForMatchingAnchorTileDirection(_currentDirectionToMatch);
-
-                //    yield return new WaitForSeconds(stepIntervals);
-
-                //    TestingNewRoomPlacement();
-
-                //}
-
-
-
-                UpdateRoomsAvailableTiles();
-
-            RoomCounter++;
         }
     }
-}
-public enum GenerationPocessState
-{
-    GENERATING_STARTING_ROOM,               //Happens only once 
-
-    //--------------------------------------------------------
-
-    FINDING_NEXT_ANCHOR_POINT,              //Finding next connexion point 
-    SELECTING_NEXT_ROOM_CANDIDATE,          //Selecting new room to place at connexion point
-    //MAPPING_NEW_ROOM_PLACEMENT,           //Mental map of rooms, verifying if room can theorically be placed there
-    TRYING_PLACEMENT,
-    PLACING_ROOM,                           //Physically creating new room
-
-    //---------------------------------------------------------
-
-    GENERATION_COMPLETE,
-    GENERATION_FAILED
-}
-public static class RandomnessHelper
-{
-    public static int GetRandomFromList(int min, int max)
+    public static class RandomnessHelper
     {
-        int selected = UnityEngine.Random.Range(min, max);
+        public static int GetRandomFromList(int min, int max)
+        {
+            int selected = UnityEngine.Random.Range(min, max);
 
-        return selected;
+            return selected;
+        }
     }
 }
