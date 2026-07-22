@@ -17,14 +17,24 @@ public class RoomInstance : MonoBehaviour
     public Direction DefaultDirection;
 
     public Direction CurrentDirection;
+
+    public RoomType TypeOfRoom;
+    public RoomCategories RoomCategory; 
     
     public List<DoorTileInstance> AvailableTileConnectorsArray = new List<DoorTileInstance>();
 
     public bool IsRoomOverlaping = false;
 
+    public int ConnectionLink;
+
     private void Awake()
     {
         CurrentDirection = DefaultDirection;
+
+        if (RoomCategory == RoomCategories.HALLWAY)
+        {
+            ConnectionLink = 1; //means this hallway counts towards the maximum amount of succeding hallways
+        }
     }
 
     private void OnEnable()
