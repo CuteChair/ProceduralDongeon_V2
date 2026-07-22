@@ -3,11 +3,6 @@ using System.Collections;
 using UnityEngine;
 using System.Collections.Generic;
 using System;
-using JetBrains.Annotations;
-using Unity.VisualScripting;
-using UnityEngine.InputSystem;
-using UnityEngine.Rendering;
-using UnityEngine.EventSystems;
 public class GeneratingProcess : MonoBehaviour
 {
     public static event Action<RoomInstance, float> OnChangedDirection;
@@ -92,7 +87,7 @@ public class GeneratingProcess : MonoBehaviour
                 {
                     case GenerationProcessState.FINDING_NEXT_ANCHOR_POINT:
 
-                        print("FINDING_NEXT_ANCHOR_POINT");
+                        //print("FINDING_NEXT_ANCHOR_POINT");
 
                         FindNewAnchorPoint();
                                             
@@ -100,7 +95,7 @@ public class GeneratingProcess : MonoBehaviour
 
                     case GenerationProcessState.SELECTING_NEXT_ROOM_CANDIDATE:
 
-                        print("SELECTING_NEXT_ROOM_CANDIDATE");
+                        //print("SELECTING_NEXT_ROOM_CANDIDATE");
 
                         FindNextRoomCandidate();
                                             
@@ -108,7 +103,7 @@ public class GeneratingProcess : MonoBehaviour
 
                     case GenerationProcessState.GENERATING_TEST_ROOM:
 
-                        print("GENERATING_TEST_ROOM");
+                        //print("GENERATING_TEST_ROOM");
 
                         GenerateTestRoom();
                                            
@@ -116,7 +111,7 @@ public class GeneratingProcess : MonoBehaviour
 
                     case GenerationProcessState.VERIFY_ROOM_ORIENTATION:
 
-                        print("VERIFY_ROOM_ORIENTATION");
+                        //print("VERIFY_ROOM_ORIENTATION");
 
                         if (!LookForMatchingAnchorTileDirection(_currentDirectionToMatch))
                         {
@@ -135,7 +130,7 @@ public class GeneratingProcess : MonoBehaviour
 
                     case GenerationProcessState.VERIFY_ROOM_PLACEMENT:
 
-                        print("VERIFY_ROOM_PLACEMENT");
+                        //print("VERIFY_ROOM_PLACEMENT");
 
                         CheckIfValidPlacement();
 
@@ -150,7 +145,7 @@ public class GeneratingProcess : MonoBehaviour
                             print("ROOM PLACEMENT STATUS : COMPLETE");
                             GeneratedRoomRefs.Add(_currentCandidateRoomInstance);
 
-                            print("UPDATING ROOM AVAILABILITIES");
+                            //print("UPDATING ROOM AVAILABILITIES");
 
                             UpdateRoomsAvailableTiles();
 
@@ -163,8 +158,9 @@ public class GeneratingProcess : MonoBehaviour
                 }
 
                CurrentGenerationState = GenerationProcessHelper.FollowingGenerationState(CurrentGenerationState);
-                
-                yield return null;
+
+            
+               yield return new WaitForSeconds(.01f); //Generator starts to make mistakes if the steps intervall get quicker
 
         } 
 
@@ -299,9 +295,9 @@ public class GeneratingProcess : MonoBehaviour
 
         DoorTileInstance selectedTileRef = newCandidatesTiles[RandomnessHelper.GetRandomFromList(0, newCandidatesTiles.Count)];
 
-        print($"Selected Tile Script Reference : {selectedTileRef}");
+        //print($"Selected Tile Script Reference : {selectedTileRef}");
 
-        print($"Selected Tile Object Reference : {selectedTileRef.gameObject.name}");
+        //print($"Selected Tile Object Reference : {selectedTileRef.gameObject.name}");
 
         _currentAnchorRoom = newRoomInstance;
         _currentAnchorTile = selectedTileRef;
@@ -315,7 +311,7 @@ public class GeneratingProcess : MonoBehaviour
 
         GameObject newRoom = _availableRooms[RandomnessHelper.GetRandomFromList(0, _availableRooms.Length)];
 
-        print("Next candidate room : " + newRoom.name);
+        //print("Next candidate room : " + newRoom.name);
 
         _candidateRoomToInstanciate = newRoom;
 
@@ -339,7 +335,7 @@ public class GeneratingProcess : MonoBehaviour
 
         _currentDirectionToMatch = DirectionHelper.GetOppositeDirection(DirectionHelper.GetTileDirectionBasedOnRoomDirection(_currentAnchorTile.DefaultDirection, _currentAnchorRoom.CurrentDirection));
 
-        print("Direction to match = : " + _currentDirectionToMatch);
+        //print("Direction to match = : " + _currentDirectionToMatch);
 
     }
 
@@ -370,13 +366,13 @@ public class GeneratingProcess : MonoBehaviour
         if (!found)
         {
 
-            print("No matching direction");
+            //print("No matching direction");
 
             return false;
         }
 
 
-        print("Found matching tile : " + _currentCandidateDoorTileInstance);
+        //print("Found matching tile : " + _currentCandidateDoorTileInstance);
 
         return true;
 
@@ -391,7 +387,7 @@ public class GeneratingProcess : MonoBehaviour
 
         _currentCandidateDoorTileInstance = _currentCandidateRoomInstance.AvailableTileConnectorsArray[selectedIndex];
 
-        print($"Forcing tile : {_currentCandidateDoorTileInstance}");
+        //print($"Forcing tile : {_currentCandidateDoorTileInstance}");
 
 
         //2) Solve the amount of rotation needed to match the required direction
@@ -413,15 +409,15 @@ public class GeneratingProcess : MonoBehaviour
     {
         Vector3 currentRoomPosition = _currentCandidateRoomObject.transform.position;
 
-        print($"Current Candidate Room Position : {currentRoomPosition}");
+        //print($"Current Candidate Room Position : {currentRoomPosition}");
 
         Vector3 neededOffset = RoomInstancePlacementHelper.DifferenceBetweenRoomOriginAndAnchorPoint(currentRoomPosition, _currentCandidateDoorTileInstance.ConnectionTileSnapPoint.position);
 
-        print($"Needed offset : {neededOffset}");
+        //print($"Needed offset : {neededOffset}");
 
         Vector3 newRoomPosition = currentRoomPosition + neededOffset;
 
-        print($"Solved new position : {newRoomPosition}");
+        //print($"Solved new position : {newRoomPosition}");
 
         _currentCandidateRoomObject.transform.position = newRoomPosition;
 
@@ -442,31 +438,31 @@ public class GeneratingProcess : MonoBehaviour
     }
     private void UpdateRoomsAvailableTiles()
     {
-        if (_currentAnchorRoom == null)
-        {
-            print("_currentAnchorRoom is null");
+        //if (_currentAnchorRoom == null)
+        //{
+        //    print("_currentAnchorRoom is null");
 
-            return;
-        }
+        //    return;
+        //}
 
-        if (_currentAnchorRoom.AvailableTileConnectorsArray == null)
-        {
-            print("_currentAnchorRoom.AvailableTileConnectorsArray is null");
-            return;
-        }
+        //if (_currentAnchorRoom.AvailableTileConnectorsArray == null)
+        //{
+        //    print("_currentAnchorRoom.AvailableTileConnectorsArray is null");
+        //    return;
+        //}
 
-        if (_currentCandidateRoomInstance == null)
-        {
-            print("_currentCandidateRoomInstance is null");
+        //if (_currentCandidateRoomInstance == null)
+        //{
+        //    print("_currentCandidateRoomInstance is null");
 
-            return;
-        }
+        //    return;
+        //}
 
-        if (_currentCandidateRoomInstance.AvailableTileConnectorsArray == null)
-        {
-            print("_currentCandidateRoomInstance.AvailableTileConnectorsArray is null");
-            return;
-        }
+        //if (_currentCandidateRoomInstance.AvailableTileConnectorsArray == null)
+        //{
+        //    print("_currentCandidateRoomInstance.AvailableTileConnectorsArray is null");
+        //    return;
+        //}
 
 
         _currentAnchorRoom.AvailableTileConnectorsArray.Remove(_currentAnchorTile);
@@ -537,11 +533,11 @@ public class GeneratingProcess : MonoBehaviour
     {
         public static GenerationProcessState FollowingGenerationState(GenerationProcessState currentState)
         {
-            print("Finished State : " + currentState);
+            //print("Finished State : " + currentState);
 
             GenerationProcessState newState = (GenerationProcessState)(((int)currentState + 1)%6);
 
-            print("New State : " + newState);
+            //print("New State : " + newState);
 
             return newState;
         }
