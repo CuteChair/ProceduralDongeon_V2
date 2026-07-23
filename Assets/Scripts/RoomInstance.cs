@@ -19,22 +19,23 @@ public class RoomInstance : MonoBehaviour
     public Direction CurrentDirection;
 
     public RoomType TypeOfRoom;
-    public RoomCategories RoomCategory; 
+    public List<RoomCategoriesTags> SerializedTagsList = new List<RoomCategoriesTags>();
+
+    public HashSet<RoomCategoriesTags> RoomTags;
     
     public List<DoorTileInstance> AvailableTileConnectorsArray = new List<DoorTileInstance>();
 
     public bool IsRoomOverlaping = false;
 
-    public int ConnectionLink;
+    public int ConnectionLink = 1; //set to 1 as default since the room itself counts towards the connections
+
+
 
     private void Awake()
     {
         CurrentDirection = DefaultDirection;
 
-        if (RoomCategory == RoomCategories.HALLWAY)
-        {
-            ConnectionLink = 1; //means this hallway counts towards the maximum amount of succeding hallways
-        }
+        RoomTags = new HashSet<RoomCategoriesTags>(SerializedTagsList);
     }
 
     private void OnEnable()

@@ -2,30 +2,21 @@ using UnityEngine;
 
 public enum RoomType 
 {
-    //RoomCategories : HALLWAY
+    //defines what the room is
     HALLWAY_STRAIGHT,
     DEAD_END,
-
-    //RoomCategory : INTERSECTION
     INTERSECTION_FOUR_WAY,
-
-    //RoomCategories : SMALL_ROOM 
     SMALL_ROOM,
-
-    //RoomCategories : MEDIUM_ROOM
     MEDIUM_ROOM,
-
-    //RoomCategories : BIG_ROOM
     BIG_ROOM
 }
 
-public enum RoomCategories
+public enum RoomCategoriesTags
 {
-    //this enum is a way to group multiple types of RoomType in a single category
+    //Tags that rooms can be part of
 
     HALLWAY,
     INTERSECTION,
-
     SMALL_ROOM,
     MEDIUM_ROOM,
     BIG_ROOM

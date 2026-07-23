@@ -84,10 +84,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoomInstance
   DefaultDirection: 0
   CurrentDirection: 0
+  TypeOfRoom: 0
+  SerializedTagsList: 00000000
   AvailableTileConnectorsArray:
   - {fileID: 2802982640341543243}
   - {fileID: 7413668467745980058}
   IsRoomOverlaping: 0
+  ConnectionLink: 1
 --- !u!65 &5034262905254961117
 BoxCollider:
   m_ObjectHideFlags: 0

@@ -81,6 +81,14 @@ MonoBehaviour:
         m_CallState: 2
     m_ActionId: a7cd4acb-ef6d-4fa3-bef4-f48191140de7
     m_ActionName: 'Debug/Test[/Keyboard/space]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 764f6691-198c-444d-b202-193141d69f8c
+    m_ActionName: 'Debug/NextStep[/Keyboard/upArrow]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: e35d3c78-6c48-4f87-84ea-9ea6873bf79e
+    m_ActionName: 'Debug/PreviousStep[/Keyboard/downArrow]'
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
   m_DefaultActionMap: Debug
@@ -100,11 +108,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoomInstance
   DefaultDirection: 0
   CurrentDirection: 0
+  TypeOfRoom: 3
+  SerializedTagsList: 02000000
   AvailableTileConnectorsArray:
   - {fileID: 3545255961131592436}
   - {fileID: 1113098142087941331}
   - {fileID: 7637657091105609591}
   IsRoomOverlaping: 0
+  ConnectionLink: 1
 --- !u!65 &2592362594987145967
 BoxCollider:
   m_ObjectHideFlags: 0

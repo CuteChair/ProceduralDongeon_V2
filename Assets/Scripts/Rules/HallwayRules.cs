@@ -25,23 +25,20 @@ public class HallwayRules : MonoBehaviour
     {
         if (HasReachedMaxHallway()) //Cannot place an hallway, return false automatically
         {
+            print("Max Hallway reached");
             return false;
         }
 
-        if (anchorRoom.RoomCategory != RoomCategories.HALLWAY || anchorRoom.RoomCategory != RoomCategories.INTERSECTION) //Can directly try to place an Hallway if the anchorRoom isnt part of the hallway / intersection family
+        if (anchorRoom.RoomTags.Contains(RoomCategoriesTags.INTERSECTION))
         {
-            return true;
+            return CheckingIntersectionLink(anchorRoom, candidateRoom);
         }
 
-        switch (candidateRoom.RoomCategory)
+        if (anchorRoom.RoomTags.Contains(RoomCategoriesTags.HALLWAY))
         {
-            case RoomCategories.HALLWAY:
-
-                return CheckingHallwayLink(anchorRoom, candidateRoom);
-
-            case RoomCategories.INTERSECTION:
-
-                break;
+            
+            return CheckingHallwayLink(anchorRoom, candidateRoom);
+                        
         }
 
         return true;
@@ -64,7 +61,15 @@ public class HallwayRules : MonoBehaviour
 
     private bool CheckingIntersectionLink(RoomInstance anchorRoom, RoomInstance candidateRoom)
     {
-        if (anchorRoom.RoomCategory != RoomCategories.INTERSECTION)
+        if (candidateRoom.RoomTags.Contains(RoomCategoriesTags.INTERSECTION)) //only allow different types of intersections back to back
+        {
+            if (anchorRoom.TypeOfRoom == candidateRoom.TypeOfRoom)
+            {
+                print("Cant palce same intersection back to back");
+                 
+                return false;
+            }
+        }
 
         return true;
     }

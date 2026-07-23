@@ -8,6 +8,9 @@ public class GeneratingProcess : MonoBehaviour
     public static event Action<RoomInstance, float> OnChangedDirection;
 
     [SerializeField]
+    private HallwayRules _hallwayRules;
+
+    [SerializeField]
     private GameObject[] _availableStartingRooms;
 
     [SerializeField]
@@ -23,6 +26,9 @@ public class GeneratingProcess : MonoBehaviour
 
     private int _successGenerations = 0;
     private int _failGenerations = 0;
+
+    private bool _isLocationValid = true;
+    private bool _areRulesRespected = true;
 
     //private bool _didGenerationFailed = false;
 
@@ -97,8 +103,8 @@ public class GeneratingProcess : MonoBehaviour
 
                         //print("SELECTING_NEXT_ROOM_CANDIDATE");
 
-                        FindNextRoomCandidate();
-                                            
+                            FindNextRoomCandidate();
+                                                                                           
                         break;
 
                     case GenerationProcessState.GENERATING_TEST_ROOM:
@@ -132,7 +138,11 @@ public class GeneratingProcess : MonoBehaviour
 
                         //print("VERIFY_ROOM_PLACEMENT");
 
-                        CheckIfValidPlacement();
+                        _areRulesRespected = CheckRulesRespected(_currentAnchorRoom, _currentCandidateRoomInstance);
+
+                        _isLocationValid = CheckIfValidPlacement();
+
+                        SetFinalGenerationStatus();
 
                         if (CurrentGenerationStatus == GenerationProcessStatus.STATUS_FAILED)
                         {
@@ -317,6 +327,22 @@ public class GeneratingProcess : MonoBehaviour
 
     }
 
+    private bool CheckRulesRespected(RoomInstance anchorRoom, RoomInstance candidateRoom)
+    {
+
+        if (candidateRoom.RoomTags.Contains(RoomCategoriesTags.HALLWAY))
+        {
+            if (!_hallwayRules.CanPlaceHallwayHere(anchorRoom, candidateRoom))
+            {
+                
+                return false;
+            }
+        }
+
+        return true;
+
+    }
+
     private void GenerateTestRoom()
     {
         //CurrentGenerationState = GenerationProcessState.GENERATING_TEST_ROOM;
@@ -423,18 +449,33 @@ public class GeneratingProcess : MonoBehaviour
 
     }
 
-    private void CheckIfValidPlacement()
+    private bool CheckIfValidPlacement()
     {
         if (_currentCandidateRoomInstance.IsRoomOverlaping)
         {
-            CurrentGenerationStatus = GenerationProcessStatus.STATUS_FAILED;
+            //CurrentGenerationStatus = GenerationProcessStatus.STATUS_FAILED;
+
+            return false;
         }
 
         else
 
         {
-            CurrentGenerationStatus = GenerationProcessStatus.STATUS_COMPLETE;
+            //CurrentGenerationStatus = GenerationProcessStatus.STATUS_COMPLETE;
+            return true;
         }
+    }
+
+    private void SetFinalGenerationStatus()
+    {
+        if (!_isLocationValid || !_areRulesRespected)
+        {
+            CurrentGenerationStatus = GenerationProcessStatus.STATUS_FAILED;
+            return;
+        }
+
+        CurrentGenerationStatus = GenerationProcessStatus.STATUS_COMPLETE;
+
     }
     private void UpdateRoomsAvailableTiles()
     {
@@ -540,8 +581,7 @@ public class GeneratingProcess : MonoBehaviour
             //print("New State : " + newState);
 
             return newState;
-        }
-        
+        }        
     }
     public static class RandomnessHelper
     {
