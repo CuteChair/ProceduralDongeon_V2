@@ -7,28 +7,29 @@ public class GeneratingProcess : MonoBehaviour
 {
     public static event Action<RoomInstance, float> OnChangedDirection;
 
+    [Header("Assignable dependencies")]
     [SerializeField] 
     private GenerationTypeData generationTypeSO;
 
     [SerializeField]
     private HallwayRules _hallwayRules;
 
+    [Header("Available Rooms")]
     [SerializeField]
     private GameObject[] _availableStartingRooms;
 
     [SerializeField]
     private GameObject[] _availableRooms;
 
+    [Header("Debug info")]
+
     public List<RoomInstance> GeneratedRoomRefs = new List<RoomInstance>();
 
     public GenerationProcessState CurrentGenerationState; //{ get; private set; }
     public GenerationProcessStatus CurrentGenerationStatus { get; private set; }
 
-    public int AmountOfRoomsToCreate;
-    public int RoomCounter;
-
-    private int _successGenerations = 0;
-    private int _failGenerations = 0;
+    private int AmountOfRoomsToCreate;
+    private int RoomCounter;
 
     private bool _isLocationValid = true;
     private bool _areRulesRespected = true;
