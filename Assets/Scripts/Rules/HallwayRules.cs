@@ -87,4 +87,9 @@ public class HallwayRules : MonoBehaviour
 
         return false;
     }
+
+    public void SetMaximumHallwayAllowed(int maxAmount)
+    {
+        _maximumHallwayAllowed = maxAmount;
+    }
 }

@@ -476,6 +476,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e802dfe7b3efb9b4bbf302dd8fe0e73d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GeneratingProcess
+  generationTypeSO: {fileID: 11400000, guid: f31c0645e122d6d4ca4862af39f02314, type: 2}
   _hallwayRules: {fileID: 472686843}
   _availableStartingRooms:
   - {fileID: 383895740287702958, guid: 27da9d9302ed6954c9eda951a5524fb8, type: 3}
@@ -485,6 +486,7 @@ MonoBehaviour:
   - {fileID: 9132992723372060300, guid: 007ac29a1059348499ea0e6e77927e15, type: 3}
   - {fileID: 160295906208295665, guid: c2f575b0331f3414e8d6925207ae7386, type: 3}
   - {fileID: 686536359140184238, guid: b58c714752a70914fb9f372078f15ecb, type: 3}
+  - {fileID: 2054602960529103862, guid: 30448cca4a358a44295e2c4053944359, type: 3}
   GeneratedRoomRefs: []
   CurrentGenerationState: 0
   AmountOfRoomsToCreate: 50

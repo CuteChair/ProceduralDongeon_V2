@@ -7,6 +7,9 @@ public class GeneratingProcess : MonoBehaviour
 {
     public static event Action<RoomInstance, float> OnChangedDirection;
 
+    [SerializeField] 
+    private GenerationTypeData generationTypeSO;
+
     [SerializeField]
     private HallwayRules _hallwayRules;
 
@@ -77,7 +80,35 @@ public class GeneratingProcess : MonoBehaviour
 
     private void Awake()
     {
+
+        if (_hallwayRules == null)
+        {
+            print("HallwayRules SO is null, please assign it in the inspector");
+            return;
+        }
+
+        if (generationTypeSO == null)
+        {
+            print("Couldn't start generation process");
+            return;
+        }
+
+        print("Starting generation process with " + generationTypeSO.name + " settings");
+
+        SetGenerationValues();  
+
         StartCoroutine(GeneratingCoroutine());
+    }
+
+    private void SetGenerationValues()
+    {
+        AmountOfRoomsToCreate = UnityEngine.Random.Range(generationTypeSO.MinRoomCount, generationTypeSO.MaxRoomCount);
+
+        //Hallways rules
+
+        int maxHallways = UnityEngine.Random.Range(generationTypeSO.MinAllowedHallways, generationTypeSO.MaxAllowedHallways);
+        _hallwayRules.SetMaximumHallwayAllowed(maxHallways);
+
     }
     private IEnumerator GeneratingCoroutine()
     {
